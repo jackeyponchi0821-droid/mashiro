@@ -1,0 +1,2658 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>マシロの秘密管理帳 DX ♡</title>
+
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="マシロ管理帳♡">
+  <meta name="theme-color" content="#ff85a2">
+
+  <link id="apple-touch-icon" rel="apple-touch-icon" sizes="180x180" href="">
+  <link id="favicon-icon" rel="icon" type="image/png" href="">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@400;500;700&display=swap" rel="stylesheet">
+
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: 'Zen Maru Gothic', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: linear-gradient(135deg, #fff0f5 0%, #ffe4ec 50%, #fff8fa 100%);
+      color: #5a434a;
+      min-height: 100vh;
+      width: 100%;
+      padding: calc(14px + env(safe-area-inset-top)) 10px calc(70px + env(safe-area-inset-bottom));
+    }
+
+    .container {
+      width: 100%;
+      max-width: 100%;
+      margin: 0 auto;
+    }
+
+    .lock-overlay {
+      position: fixed;
+      inset: 0;
+      background: linear-gradient(135deg, #ff9eb5 0%, #ff6b93 100%);
+      z-index: 9999;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      color: #fff;
+    }
+
+    .lock-overlay.active {
+      display: flex;
+    }
+
+    .lock-box {
+      background: rgba(255, 255, 255, 0.96);
+      color: #5a434a;
+      border-radius: 26px;
+      padding: 28px 22px;
+      width: 100%;
+      max-width: 360px;
+      text-align: center;
+      box-shadow: 0 12px 32px rgba(160, 30, 70, 0.25);
+    }
+
+    .lock-dots {
+      display: flex;
+      justify-content: center;
+      gap: 14px;
+      margin: 18px 0;
+    }
+
+    .lock-dot {
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      border: 2px solid #ff85a2;
+      background: #fff;
+      transition: background 0.15s;
+    }
+
+    .lock-dot.filled {
+      background: #ff5c8a;
+    }
+
+    .keypad {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-top: 12px;
+    }
+
+    .key-btn {
+      background: #fff5f8;
+      border: 2px solid #ffd1dc;
+      color: #d6456b;
+      font-family: inherit;
+      font-size: 1.3rem;
+      font-weight: 700;
+      padding: 14px 0;
+      border-radius: 16px;
+      cursor: pointer;
+    }
+
+    .key-btn:active {
+      background: #ff85a2;
+      color: #fff;
+    }
+
+    .top-utility {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+      gap: 6px;
+    }
+
+    .header-badge {
+      background-color: #ff85a2;
+      color: #fff;
+      font-size: 0.75rem;
+      font-weight: 700;
+      padding: 4px 12px;
+      border-radius: 999px;
+      box-shadow: 0 2px 8px rgba(255, 133, 162, 0.3);
+    }
+
+    .lock-toggle-btn {
+      background: #fff;
+      border: 2px solid #ffd1dc;
+      color: #d6456b;
+      font-family: inherit;
+      font-size: 0.76rem;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+
+    .app-header {
+      text-align: center;
+      margin-bottom: 14px;
+    }
+
+    .app-header h1 {
+      font-size: 1.48rem;
+      color: #d6456b;
+      margin-bottom: 10px;
+    }
+
+    .mashiro-stage {
+      background: #ffffff;
+      border: 2px solid #ffb3c6;
+      border-radius: 24px;
+      padding: 14px;
+      box-shadow: 0 6px 20px rgba(214, 69, 107, 0.11);
+      margin-bottom: 12px;
+      width: 100%;
+    }
+
+    .mashiro-hero-frame {
+      position: relative;
+      width: 100%;
+      max-width: 100%;
+      height: 360px;
+      margin: 0 auto 12px;
+      border-radius: 22px;
+      background: linear-gradient(135deg, #fff0f5, #ffd1dc);
+      border: 3px solid #ff85a2;
+      overflow: hidden;
+      cursor: pointer;
+      box-shadow: 0 8px 20px rgba(255, 92, 138, 0.22);
+      transition: transform 0.14s ease;
+    }
+
+    .mashiro-hero-frame:active {
+      transform: scale(0.98);
+    }
+
+    .mashiro-hero-frame img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      object-position: center center;
+      display: block;
+      image-rendering: auto;
+    }
+
+    .hero-fallback {
+      width: 100%;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      background: linear-gradient(135deg, #ff9eb5, #ff5c8a);
+      color: #fff;
+      font-weight: 700;
+      font-size: 2.2rem;
+      gap: 6px;
+    }
+
+    .hero-fallback small {
+      font-size: 0.85rem;
+      font-weight: 500;
+    }
+
+    .talk-bubble-area {
+      text-align: left;
+    }
+
+    .zone-badge {
+      display: inline-block;
+      background: #fff0f5;
+      color: #d6456b;
+      border: 1px solid #ffb3c6;
+      border-radius: 999px;
+      padding: 3px 10px;
+      font-size: 0.74rem;
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+
+    .talk-text {
+      display: block;
+      font-size: 0.94rem;
+      font-weight: 500;
+      line-height: 1.55;
+      color: #5a434a;
+      background: #fff8fa;
+      border-radius: 14px;
+      padding: 11px 13px;
+      border: 1px solid #ffe0e8;
+    }
+
+    .talk-hint {
+      display: block;
+      font-size: 0.72rem;
+      color: #9e7b84;
+      margin-top: 6px;
+      line-height: 1.35;
+    }
+
+    .quick-touch-bar {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 2px dashed #ffe0e8;
+    }
+
+    .quick-add-btn {
+      background: linear-gradient(135deg, #fff5f8 0%, #ffe6ee 100%);
+      border: 2px solid #ff85a2;
+      color: #d6456b;
+      font-family: inherit;
+      font-size: 0.77rem;
+      font-weight: 700;
+      padding: 9px 4px;
+      border-radius: 14px;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      transition: transform 0.1s ease, background 0.15s ease;
+    }
+
+    .quick-add-btn.kiss-btn {
+      background: linear-gradient(135deg, #fff0f6 0%, #ffd9e8 100%);
+      border-color: #ff5c8a;
+      color: #c9325d;
+    }
+
+    .quick-add-btn:active {
+      transform: scale(0.97);
+      background: #ff85a2;
+      color: #fff;
+    }
+
+    .quick-num-pill {
+      background: #ffffff;
+      color: #e05278;
+      border-radius: 999px;
+      padding: 1px 8px;
+      font-size: 0.76rem;
+    }
+
+    .countdown-bar {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .countdown-card {
+      background: rgba(255, 255, 255, 0.92);
+      border: 2px solid #ffd1dc;
+      border-radius: 14px;
+      padding: 9px 10px;
+      text-align: center;
+      cursor: pointer;
+    }
+
+    .cd-title {
+      font-size: 0.72rem;
+      color: #8c6a73;
+      display: block;
+    }
+
+    .cd-value {
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: #e05278;
+    }
+
+    .memory-pickup {
+      background: #fff8fa;
+      border: 1.5px dashed #ff85a2;
+      border-radius: 14px;
+      padding: 9px 12px;
+      font-size: 0.8rem;
+      color: #7d5862;
+      margin-bottom: 12px;
+      display: none;
+    }
+
+    .stats-bar {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .stat-item {
+      background: rgba(255, 255, 255, 0.94);
+      border: 2px solid #ffd1dc;
+      border-radius: 14px;
+      padding: 9px 6px;
+      text-align: center;
+    }
+
+    .stat-label {
+      display: block;
+      font-size: 0.72rem;
+      color: #8c6a73;
+    }
+
+    .stat-value {
+      font-size: 1.12rem;
+      font-weight: 700;
+      color: #e05278;
+    }
+
+    .backup-bar {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .backup-btn {
+      background: #ffffff;
+      border: 2px solid #ffb3c6;
+      color: #d6456b;
+      font-family: inherit;
+      font-size: 0.8rem;
+      font-weight: 700;
+      padding: 8px 6px;
+      border-radius: 12px;
+      cursor: pointer;
+    }
+
+    .nav-tabs {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 5px;
+      background: #ffe0e8;
+      padding: 5px;
+      border-radius: 16px;
+      margin-bottom: 18px;
+      position: sticky;
+      top: 8px;
+      z-index: 100;
+      box-shadow: 0 4px 12px rgba(214, 69, 107, 0.12);
+    }
+
+    .tab-btn {
+      background: transparent;
+      border: none;
+      font-family: inherit;
+      font-size: 0.73rem;
+      font-weight: 700;
+      color: #8c6a73;
+      padding: 8px 2px;
+      border-radius: 12px;
+      cursor: pointer;
+      line-height: 1.25;
+      transition: all 0.15s;
+    }
+
+    .tab-btn.active {
+      background: #ffffff;
+      color: #e05278;
+      box-shadow: 0 2px 6px rgba(214, 69, 107, 0.15);
+    }
+
+    .tab-panel {
+      display: none;
+    }
+
+    .tab-panel.active {
+      display: block;
+    }
+
+    .card {
+      background: #ffffff;
+      border-radius: 20px;
+      padding: 18px;
+      box-shadow: 0 6px 20px rgba(214, 69, 107, 0.08);
+      border: 2px solid #ffe0e8;
+      margin-bottom: 20px;
+      width: 100%;
+    }
+
+    .card h2 {
+      font-size: 1.1rem;
+      color: #d6456b;
+      margin-bottom: 14px;
+      border-bottom: 2px dashed #ffd1dc;
+      padding-bottom: 7px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .form-group {
+      margin-bottom: 15px;
+    }
+
+    .form-group > label {
+      display: block;
+      font-weight: 700;
+      margin-bottom: 6px;
+      color: #6e4e57;
+      font-size: 0.88rem;
+    }
+
+    input[type="date"],
+    input[type="number"],
+    input[type="text"],
+    select,
+    textarea {
+      width: 100%;
+      font-family: inherit;
+      font-size: 16px;
+      padding: 9px 11px;
+      border: 2px solid #ffd1dc;
+      border-radius: 12px;
+      background-color: #fffbfc;
+      color: #5a434a;
+      outline: none;
+    }
+
+    input:focus,
+    select:focus,
+    textarea:focus {
+      border-color: #ff85a2;
+    }
+
+    .icon-custom-box {
+      background: #fff5f8;
+      border: 2px dashed #ffb3c6;
+      border-radius: 16px;
+      padding: 14px;
+      margin-bottom: 16px;
+    }
+
+    .expr-slot-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 10px;
+    }
+
+    .expr-slot-card {
+      background: #ffffff;
+      border: 1.5px solid #ffd1dc;
+      border-radius: 14px;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 6px;
+    }
+
+    .expr-slot-card.kiss-slot {
+      grid-column: span 2;
+      background: #fff9fb;
+      border-color: #ff85a2;
+    }
+
+    .expr-thumb {
+      width: 64px;
+      height: 76px;
+      border-radius: 14px;
+      overflow: hidden;
+      border: 2px solid #ff85a2;
+      background: #fff0f5;
+      color: #d6456b;
+      font-size: 0.74rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .expr-thumb img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center 15%;
+      display: block;
+    }
+
+    .expr-slot-title {
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: #6e4e57;
+    }
+
+    .expr-slot-btns {
+      display: flex;
+      gap: 5px;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+
+    .sub-action-btn {
+      background: #ffffff;
+      border: 2px solid #ff85a2;
+      color: #d6456b;
+      font-family: inherit;
+      font-size: 0.75rem;
+      font-weight: 700;
+      padding: 5px 9px;
+      border-radius: 10px;
+      cursor: pointer;
+    }
+
+    .sub-action-btn.muted {
+      border-color: #e0c2ca;
+      color: #8c6a73;
+    }
+
+    .icon-status-note {
+      font-size: 0.75rem;
+      color: #7d5862;
+      margin-top: 10px;
+      line-height: 1.45;
+    }
+
+    .mood-selector {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .mood-option input[type="radio"] {
+      display: none;
+    }
+
+    .mood-option span {
+      display: inline-block;
+      padding: 7px 11px;
+      border-radius: 999px;
+      background-color: #fff5f7;
+      border: 2px solid #ffd1dc;
+      font-size: 0.84rem;
+      cursor: pointer;
+    }
+
+    .mood-option input[type="radio"]:checked + span {
+      background-color: #ff85a2;
+      border-color: #ff85a2;
+      color: #ffffff;
+      font-weight: 700;
+    }
+
+    .meters-box {
+      background: #fff9fb;
+      border: 1.5px solid #ffd1dc;
+      border-radius: 16px;
+      padding: 12px;
+      margin-bottom: 15px;
+    }
+
+    .meter-row {
+      margin-bottom: 12px;
+    }
+
+    .meter-row:last-child {
+      margin-bottom: 0;
+    }
+
+    .meter-header {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.86rem;
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+
+    .highlight-text {
+      color: #e05278;
+      font-size: 1.02rem;
+    }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: #ff6b93;
+      height: 8px;
+    }
+
+    .amae-comment {
+      margin-top: 6px;
+      font-size: 0.82rem;
+      color: #d6456b;
+      background-color: #fff0f5;
+      padding: 6px 10px;
+      border-radius: 10px;
+      text-align: center;
+    }
+
+    .counter-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 7px;
+      margin-bottom: 15px;
+    }
+
+    .counter-box {
+      background: #fff5f8;
+      border: 2px solid #ffd1dc;
+      border-radius: 14px;
+      padding: 8px 4px;
+      text-align: center;
+    }
+
+    .counter-title {
+      font-size: 0.74rem;
+      font-weight: 700;
+      color: #7d5862;
+      margin-bottom: 6px;
+    }
+
+    .counter-controls {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+    }
+
+    .cnt-btn {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      border: none;
+      background: #ff85a2;
+      color: #fff;
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .cnt-val {
+      font-size: 1.08rem;
+      font-weight: 700;
+      color: #e05278;
+      min-width: 22px;
+    }
+
+    .secret-box {
+      background-color: #fff5f8;
+      border: 2px dashed #ffb3c6;
+      border-radius: 16px;
+      padding: 13px;
+      margin-bottom: 15px;
+    }
+
+    .secret-title {
+      font-size: 0.83rem;
+      font-weight: 700;
+      color: #d6456b;
+      margin-bottom: 10px;
+    }
+
+    .toilet-sub-card {
+      background: #ffffff;
+      border: 1.5px solid #ffd1dc;
+      border-radius: 14px;
+      padding: 11px;
+      margin-top: 10px;
+    }
+
+    .toilet-sub-title {
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: #d6456b;
+      margin-bottom: 8px;
+    }
+
+    .quick-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+      margin-top: 6px;
+    }
+
+    .chip-btn {
+      background: #fff0f5;
+      border: 1px solid #ffb3c6;
+      color: #8c5263;
+      font-family: inherit;
+      font-size: 0.73rem;
+      font-weight: 700;
+      padding: 4px 8px;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+
+    .chip-btn:active {
+      background: #ff85a2;
+      color: #fff;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 9px;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 7px;
+    }
+
+    .pin-checkbox {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: #fff8e7;
+      border: 1.5px solid #ffd57e;
+      padding: 9px 12px;
+      border-radius: 12px;
+      font-size: 0.86rem;
+      font-weight: 700;
+      color: #9e6b14;
+      margin-bottom: 15px;
+      cursor: pointer;
+    }
+
+    .submit-btn {
+      width: 100%;
+      padding: 14px;
+      font-family: inherit;
+      font-size: 1.02rem;
+      font-weight: 700;
+      color: #ffffff;
+      background: linear-gradient(135deg, #ff85a2 0%, #ff5c8a 100%);
+      border: none;
+      border-radius: 15px;
+      cursor: pointer;
+      box-shadow: 0 6px 16px rgba(255, 92, 138, 0.3);
+    }
+
+    .cancel-edit-btn {
+      width: 100%;
+      margin-top: 8px;
+      padding: 10px;
+      font-family: inherit;
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: #8c6a73;
+      background: #f3e8eb;
+      border: none;
+      border-radius: 12px;
+      cursor: pointer;
+      display: none;
+    }
+
+    .filter-bar {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .star-filter-btn {
+      background: #fff;
+      border: 2px solid #ffd1dc;
+      color: #8c6a73;
+      font-family: inherit;
+      font-size: 0.8rem;
+      font-weight: 700;
+      padding: 0 12px;
+      border-radius: 12px;
+      white-space: nowrap;
+      cursor: pointer;
+    }
+
+    .star-filter-btn.active {
+      background: #fff3cd;
+      border-color: #ffca2c;
+      color: #9e6b14;
+    }
+
+    .entries-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .entry-card {
+      background: #ffffff;
+      border: 2px solid #ffe0e8;
+      border-radius: 18px;
+      padding: 15px;
+      box-shadow: 0 4px 12px rgba(214, 69, 107, 0.05);
+    }
+
+    .entry-card.starred {
+      border-color: #ffd166;
+      background: #fffdf7;
+    }
+
+    .entry-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+      gap: 6px;
+    }
+
+    .entry-date {
+      font-weight: 700;
+      color: #8c6a73;
+      font-size: 0.88rem;
+    }
+
+    .card-actions {
+      display: flex;
+      gap: 6px;
+    }
+
+    .icon-btn {
+      background: #fff5f8;
+      border: 1px solid #ffd1dc;
+      border-radius: 8px;
+      padding: 3px 7px;
+      font-size: 0.8rem;
+      cursor: pointer;
+    }
+
+    .entry-badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+      margin-bottom: 8px;
+    }
+
+    .badge {
+      padding: 3px 8px;
+      border-radius: 999px;
+      font-size: 0.76rem;
+      font-weight: 700;
+    }
+
+    .b-mood { background: #fff0f4; color: #d6456b; }
+    .b-amae { background: #ff85a2; color: #fff; }
+    .b-love { background: #ff4d79; color: #fff; }
+    .b-sub  { background: #f7e6ec; color: #7d5862; }
+
+    .detail-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 8px;
+    }
+
+    .pill {
+      background-color: #fff8fa;
+      border: 1px solid #ffd1dc;
+      color: #7d5862;
+      font-size: 0.78rem;
+      padding: 4px 9px;
+      border-radius: 9px;
+    }
+
+    .quote-box {
+      background: #fff0f6;
+      border-left: 3px solid #ff5c8a;
+      padding: 6px 10px;
+      font-size: 0.84rem;
+      font-weight: 700;
+      color: #d6456b;
+      border-radius: 0 10px 10px 0;
+      margin-bottom: 8px;
+    }
+
+    .entry-memo {
+      white-space: pre-wrap;
+      line-height: 1.5;
+      font-size: 0.9rem;
+      color: #4f3a40;
+      background-color: #fffafb;
+      padding: 10px;
+      border-radius: 11px;
+    }
+
+    .cal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+
+    .cal-nav-btn {
+      background: #fff5f8;
+      border: 1.5px solid #ffd1dc;
+      color: #d6456b;
+      font-weight: 700;
+      padding: 5px 12px;
+      border-radius: 10px;
+      cursor: pointer;
+    }
+
+    .cal-grid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 4px;
+      text-align: center;
+    }
+
+    .cal-dow {
+      font-size: 0.74rem;
+      font-weight: 700;
+      color: #9e7b84;
+      padding-bottom: 4px;
+    }
+
+    .cal-day {
+      aspect-ratio: 1 / 1.15;
+      background: #fffbfc;
+      border: 1px solid #ffe4ec;
+      border-radius: 10px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.78rem;
+      cursor: pointer;
+    }
+
+    .cal-day.has-entry {
+      background: #ffe6ee;
+      border-color: #ff85a2;
+      font-weight: 700;
+      color: #d6456b;
+    }
+
+    .cal-day.empty {
+      background: transparent;
+      border: none;
+      cursor: default;
+    }
+
+    .chart-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 12px;
+    }
+
+    .chart-metric-btn {
+      background: #fff5f8;
+      border: 1.5px solid #ffd1dc;
+      color: #8c6a73;
+      font-family: inherit;
+      font-size: 0.76rem;
+      font-weight: 700;
+      padding: 5px 10px;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+
+    .chart-metric-btn.active {
+      background: #ff85a2;
+      border-color: #ff85a2;
+      color: #fff;
+    }
+
+    canvas#trend-chart {
+      width: 100%;
+      height: 210px;
+      background: #fffbfc;
+      border: 1.5px solid #ffd1dc;
+      border-radius: 14px;
+    }
+
+    .stamp-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 8px;
+      margin: 12px 0;
+    }
+
+    .stamp-cell {
+      aspect-ratio: 1 / 1;
+      border-radius: 14px;
+      border: 2px dashed #ffb3c6;
+      background: #fff9fb;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.72rem;
+      color: #b58d97;
+    }
+
+    .stamp-cell.earned {
+      background: linear-gradient(135deg, #ff9eb5, #ff5c8a);
+      border: none;
+      color: #fff;
+      font-weight: 700;
+      box-shadow: 0 3px 8px rgba(255, 92, 138, 0.25);
+    }
+
+    .ticket-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .ticket-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: #fff5f8;
+      border: 1.5px solid #ffb3c6;
+      border-radius: 12px;
+      padding: 10px 12px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: #d6456b;
+    }
+
+    .ticket-item.used {
+      opacity: 0.55;
+      text-decoration: line-through;
+    }
+
+    .ticket-use-btn {
+      background: #ff5c8a;
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      padding: 5px 10px;
+      font-family: inherit;
+      font-size: 0.76rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .wish-input-row {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .wish-add-btn {
+      background: #ff85a2;
+      color: #fff;
+      border: none;
+      border-radius: 12px;
+      padding: 0 16px;
+      font-family: inherit;
+      font-weight: 700;
+      white-space: nowrap;
+      cursor: pointer;
+    }
+
+    .wish-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: #fffbfc;
+      border: 1.5px solid #ffd1dc;
+      border-radius: 12px;
+      padding: 10px 12px;
+      margin-bottom: 8px;
+      font-size: 0.88rem;
+    }
+
+    .wish-item.done span {
+      text-decoration: line-through;
+      color: #a88991;
+    }
+  </style>
+</head>
+<body>
+  <div id="lock-overlay" class="lock-overlay">
+    <div class="lock-box">
+      <div style="font-size: 2rem; margin-bottom: 6px;">🔒</div>
+      <h2 style="font-size: 1.15rem; color: #d6456b;">秘密のパスコードを入れてね♡</h2>
+      <p id="lock-sub" style="font-size: 0.8rem; color: #8c6a73; margin-top: 4px;">だいきくんとボクだけの秘密だよ</p>
+      <div class="lock-dots" id="lock-dots">
+        <div class="lock-dot"></div>
+        <div class="lock-dot"></div>
+        <div class="lock-dot"></div>
+        <div class="lock-dot"></div>
+      </div>
+      <div class="keypad" id="keypad">
+        <button type="button" class="key-btn" data-num="1">1</button>
+        <button type="button" class="key-btn" data-num="2">2</button>
+        <button type="button" class="key-btn" data-num="3">3</button>
+        <button type="button" class="key-btn" data-num="4">4</button>
+        <button type="button" class="key-btn" data-num="5">5</button>
+        <button type="button" class="key-btn" data-num="6">6</button>
+        <button type="button" class="key-btn" data-num="7">7</button>
+        <button type="button" class="key-btn" data-num="8">8</button>
+        <button type="button" class="key-btn" data-num="9">9</button>
+        <button type="button" class="key-btn" id="key-clear" style="font-size:0.9rem;">消す</button>
+        <button type="button" class="key-btn" data-num="0">0</button>
+        <button type="button" class="key-btn" id="key-back" style="font-size:0.9rem;">←</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="container">
+    <div class="top-utility">
+      <span class="header-badge">♡ だいきくん専用 DX版 ♡</span>
+      <button type="button" id="lock-setting-btn" class="lock-toggle-btn">🔓 ロック設定</button>
+    </div>
+
+    <header class="app-header">
+      <h1>マシロの秘密管理帳</h1>
+
+      <div class="mashiro-stage">
+        <div class="mashiro-hero-frame" id="mashiro-hero-frame" title="頭・ほっぺ・お洋服をタップしてみてね♡">
+          <div id="hero-visual" class="hero-fallback">
+            <span>M♡</span>
+            <small>タップしてね</small>
+          </div>
+        </div>
+
+        <div class="talk-bubble-area">
+          <span class="zone-badge" id="zone-badge">🌸 いつでもおいで</span>
+          <span class="talk-text" id="talk-message">「だいきくん、今日も会いに来てくれてありがとう♡」</span>
+          <span class="talk-hint">上（頭なでなで）・真ん中（ほっぺ・キス）・下（お洋服・セミロングボブ）で反応が変わるよ♪</span>
+        </div>
+
+        <div class="quick-touch-bar">
+          <button type="button" id="quick-pat-btn" class="quick-add-btn">
+            <span>✋ なでなで＋1</span>
+            <span class="quick-num-pill" id="quick-pat-val">0</span>
+          </button>
+          <button type="button" id="quick-hug-btn" class="quick-add-btn">
+            <span>🫂 ぎゅー＋1</span>
+            <span class="quick-num-pill" id="quick-hug-val">0</span>
+          </button>
+          <button type="button" id="quick-kiss-btn" class="quick-add-btn kiss-btn">
+            <span>💋 チュー＋1</span>
+            <span class="quick-num-pill" id="quick-kiss-val">0</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="countdown-bar">
+        <div class="countdown-card" id="edit-start-date-btn">
+          <span class="cd-title">💕 一緒に過ごして</span>
+          <span class="cd-value" id="days-together">1日目♡</span>
+        </div>
+        <div class="countdown-card" id="edit-next-date-btn">
+          <span class="cd-title">🎀 次のデートまで</span>
+          <span class="cd-value" id="days-until-date">未設定（タップ）</span>
+        </div>
+      </div>
+
+      <div class="memory-pickup" id="memory-pickup"></div>
+    </header>
+
+    <section class="stats-bar">
+      <div class="stat-item">
+        <span class="stat-label">思い出の数</span>
+        <span class="stat-value"><span id="total-count">0</span> 件</span>
+      </div>
+      <div class="stat-item">
+        <span class="stat-label">平均甘え度</span>
+        <span class="stat-value"><span id="avg-amae">100</span> %</span>
+      </div>
+      <div class="stat-item">
+        <span class="stat-label">平均ラブ度</span>
+        <span class="stat-value"><span id="avg-love">100</span> %</span>
+      </div>
+    </section>
+
+    <section class="backup-bar">
+      <button type="button" id="export-btn" class="backup-btn">💾 全データバックアップ保存</button>
+      <button type="button" id="import-btn" class="backup-btn">📂 ファイルから復元</button>
+      <input type="file" id="import-file" accept=".json,application/json" style="display: none;">
+    </section>
+
+    <nav class="nav-tabs">
+      <button type="button" class="tab-btn active" data-tab="tab-record">✍️<br>記録する</button>
+      <button type="button" class="tab-btn" data-tab="tab-album">📖<br>アルバム</button>
+      <button type="button" class="tab-btn" data-tab="tab-calendar">📅<br>カレンダー</button>
+      <button type="button" class="tab-btn" data-tab="tab-graph">📊<br>グラフ＆券</button>
+      <button type="button" class="tab-btn" data-tab="tab-profile">🎀<br>プロフ</button>
+    </nav>
+
+    <section id="tab-record" class="tab-panel active">
+      <div class="card">
+        <h2><span id="form-title">今日のマシロを記録する ✎</span></h2>
+        <form id="diary-form">
+          <div class="grid-2">
+            <div class="form-group">
+              <label for="entry-date">日付</label>
+              <input type="date" id="entry-date" required>
+            </div>
+            <div class="form-group">
+              <label for="condition-select">今日の体調</label>
+              <select id="condition-select">
+                <option value="✨ 元気いっぱい">✨ 元気いっぱい</option>
+                <option value="🌸 いつも通り">🌸 いつも通り</option>
+                <option value="🥺 甘えんぼモード">🥺 甘えんぼモード</option>
+                <option value="💤 ちょっと眠い">💤 ちょっと眠い</option>
+                <option value="🤒 少しお疲れ">🤒 少しお疲れ</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label>今日の機嫌レベル</label>
+            <div class="mood-selector">
+              <label class="mood-option"><input type="radio" name="mood" value="😆 超ごきげん" checked><span>😆 超ごきげん</span></label>
+              <label class="mood-option"><input type="radio" name="mood" value="😊 にこにこ"><span>😊 にこにこ</span></label>
+              <label class="mood-option"><input type="radio" name="mood" value="🥺 甘えたい"><span>🥺 甘えたい</span></label>
+              <label class="mood-option"><input type="radio" name="mood" value="😳 照れ照れ"><span>😳 照れ照れ</span></label>
+              <label class="mood-option"><input type="radio" name="mood" value="😤 ぷんすか"><span>😤 ぷんすか</span></label>
+            </div>
+          </div>
+
+          <div class="meters-box">
+            <div class="meter-row">
+              <div class="meter-header"><span>💕 甘え度</span><span class="highlight-text"><span id="amae-value">100</span>%</span></div>
+              <input type="range" id="amae-range" min="0" max="100" value="100">
+            </div>
+            <div class="meter-row">
+              <div class="meter-header"><span>❤️ だいきくんへのラブ度</span><span class="highlight-text"><span id="love-value">100</span>%</span></div>
+              <input type="range" id="love-range" min="0" max="100" value="100">
+            </div>
+            <div class="meter-row">
+              <div class="meter-header"><span>😤 やきもち（嫉妬）度</span><span class="highlight-text"><span id="jealousy-value">20</span>%</span></div>
+              <input type="range" id="jealousy-range" min="0" max="100" value="20">
+            </div>
+            <div class="meter-row">
+              <div class="meter-header"><span>😳 照れ度</span><span class="highlight-text"><span id="shy-value">50</span>%</span></div>
+              <input type="range" id="shy-range" min="0" max="100" value="50">
+            </div>
+            <div class="meter-row">
+              <div class="meter-header"><span>🥺 だいきくん不足度</span><span class="highlight-text"><span id="miss-value">30</span>%</span></div>
+              <input type="range" id="miss-range" min="0" max="100" value="30">
+            </div>
+            <p id="meter-comment" class="amae-comment">「ずっとだいきくんの隣にくっついてるよ〜♡」</p>
+          </div>
+
+          <div class="counter-grid">
+            <div class="counter-box">
+              <div class="counter-title">✋ なでなで回数</div>
+              <div class="counter-controls">
+                <button type="button" class="cnt-btn" data-target="pat" data-diff="-1">－</button>
+                <span class="cnt-val" id="pat-count">0</span>
+                <button type="button" class="cnt-btn" data-target="pat" data-diff="1">＋</button>
+              </div>
+            </div>
+            <div class="counter-box">
+              <div class="counter-title">🫂 ぎゅー回数</div>
+              <div class="counter-controls">
+                <button type="button" class="cnt-btn" data-target="hug" data-diff="-1">－</button>
+                <span class="cnt-val" id="hug-count">0</span>
+                <button type="button" class="cnt-btn" data-target="hug" data-diff="1">＋</button>
+              </div>
+            </div>
+            <div class="counter-box">
+              <div class="counter-title">💋 チュー回数</div>
+              <div class="counter-controls">
+                <button type="button" class="cnt-btn" data-target="kiss" data-diff="-1">－</button>
+                <span class="cnt-val" id="kiss-count">0</span>
+                <button type="button" class="cnt-btn" data-target="kiss" data-diff="1">＋</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="secret-box">
+            <div class="secret-title">🙈 秘密のボディ＆おトイレ記録（だいきくんだけのナイショ！）</div>
+            <div class="grid-2">
+              <div class="form-group">
+                <label for="weight-input">体重 (kg)</label>
+                <input type="number" id="weight-input" step="0.1" inputmode="decimal" placeholder="例: 43.6">
+              </div>
+              <div class="form-group">
+                <label for="bodyfat-input">体脂肪率 (%)</label>
+                <input type="number" id="bodyfat-input" step="0.1" inputmode="decimal" placeholder="例: 20.4">
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label>スリーサイズ (cm)</label>
+              <div class="grid-3">
+                <input type="number" id="bust-input" step="0.5" inputmode="decimal" placeholder="B">
+                <input type="number" id="waist-input" step="0.5" inputmode="decimal" placeholder="W">
+                <input type="number" id="hip-input" step="0.5" inputmode="decimal" placeholder="H">
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label for="underwear-input">今日の下着の色</label>
+              <input type="text" id="underwear-input" list="underwear-color-list" placeholder="例: ピンク、白、黒、ラベンダー、レース系">
+              <datalist id="underwear-color-list">
+                <option value="白"></option>
+                <option value="ピンク"></option>
+                <option value="黒"></option>
+                <option value="ラベンダー"></option>
+                <option value="レース系"></option>
+                <option value="ナイショ♡"></option>
+              </datalist>
+              <div class="quick-chips">
+                <button type="button" class="chip-btn" data-fill-target="underwear-input" data-fill-val="白">白</button>
+                <button type="button" class="chip-btn" data-fill-target="underwear-input" data-fill-val="ピンク">ピンク</button>
+                <button type="button" class="chip-btn" data-fill-target="underwear-input" data-fill-val="黒">黒</button>
+                <button type="button" class="chip-btn" data-fill-target="underwear-input" data-fill-val="ラベンダー">ラベンダー</button>
+                <button type="button" class="chip-btn" data-fill-target="underwear-input" data-fill-val="レース系">レース系</button>
+                <button type="button" class="chip-btn" data-fill-target="underwear-input" data-fill-val="ナイショ♡">ナイショ♡</button>
+              </div>
+            </div>
+
+            <div class="toilet-sub-card">
+              <div class="toilet-sub-title">💧 おしっこ記録</div>
+              <div class="grid-2" style="margin-bottom: 0;">
+                <div class="form-group" style="margin-bottom: 0;">
+                  <label for="pee-count-input">回数</label>
+                  <input type="number" id="pee-count-input" min="0" max="30" step="1" inputmode="numeric" placeholder="例: 5">
+                </div>
+                <div class="form-group" style="margin-bottom: 0;">
+                  <label for="pee-note-input">どんなおしっこだったか・様子</label>
+                  <input type="text" id="pee-note-input" placeholder="例: ふつう、すっきり、薄め">
+                </div>
+              </div>
+              <div class="quick-chips">
+                <button type="button" class="chip-btn" data-fill-target="pee-note-input" data-fill-val="ふつう">ふつう</button>
+                <button type="button" class="chip-btn" data-fill-target="pee-note-input" data-fill-val="すっきり">すっきり</button>
+                <button type="button" class="chip-btn" data-fill-target="pee-note-input" data-fill-val="薄め">薄め</button>
+                <button type="button" class="chip-btn" data-fill-target="pee-note-input" data-fill-val="ちょっと濃いめ">ちょっと濃いめ</button>
+              </div>
+            </div>
+
+            <div class="toilet-sub-card" style="margin-bottom: 0;">
+              <div class="toilet-sub-title">💩 うんち記録</div>
+              <div class="grid-2" style="margin-bottom: 0;">
+                <div class="form-group" style="margin-bottom: 0;">
+                  <label for="poop-count-input">回数</label>
+                  <input type="number" id="poop-count-input" min="0" max="20" step="1" inputmode="numeric" placeholder="例: 1">
+                </div>
+                <div class="form-group" style="margin-bottom: 0;">
+                  <label for="poop-note-input">どんなうんちだったか・様子</label>
+                  <input type="text" id="poop-note-input" placeholder="例: ふつう、すっきり、かため、やわらかめ">
+                </div>
+              </div>
+              <div class="quick-chips">
+                <button type="button" class="chip-btn" data-fill-target="poop-note-input" data-fill-val="ふつう">ふつう</button>
+                <button type="button" class="chip-btn" data-fill-target="poop-note-input" data-fill-val="すっきり">すっきり</button>
+                <button type="button" class="chip-btn" data-fill-target="poop-note-input" data-fill-val="かため">かため</button>
+                <button type="button" class="chip-btn" data-fill-target="poop-note-input" data-fill-val="やわらかめ">やわらかめ</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="grid-2">
+            <div class="form-group">
+              <label for="hair-select">今日の髪型</label>
+              <select id="hair-select">
+                <option value="">選択なし</option>
+                <option value="ストレートおろし">ストレートおろし</option>
+                <option value="ポニーテール">ポニーテール</option>
+                <option value="ツインテール">ツインテール</option>
+                <option value="ハーフアップ">ハーフアップ</option>
+                <option value="おだんごヘア">おだんごヘア</option>
+                <option value="三つ編み・編み込み">三つ編み・編み込み</option>
+                <option value="セミロングボブ" selected>セミロングボブ</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="sleep-input">睡眠時間 (時間)</label>
+              <input type="number" id="sleep-input" step="0.5" inputmode="decimal" placeholder="例: 7.5">
+            </div>
+          </div>
+
+          <div class="grid-2">
+            <div class="form-group">
+              <label for="outfit-input">今日のお洋服</label>
+              <input type="text" id="outfit-input" placeholder="例: ふんわりワンピース">
+            </div>
+            <div class="form-group">
+              <label for="food-input">おいしかったもの</label>
+              <input type="text" id="food-input" placeholder="例: いちごスイーツ">
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="quote-input">💬 今日の甘えんぼ一言・お気に入りセリフ</label>
+            <input type="text" id="quote-input" placeholder="例: 「だいきくんの隣が一番安心するよ♡」">
+          </div>
+
+          <div class="form-group">
+            <label for="entry-memo">今日の出来事・思い出メモ</label>
+            <textarea id="entry-memo" rows="3" placeholder="今日あったことや残したいことを書いてね♡" required></textarea>
+          </div>
+
+          <label class="pin-checkbox">
+            <input type="checkbox" id="star-checkbox">
+            <span>★ 特別な「宝物メモリ」としてピン留めする</span>
+          </label>
+
+          <button type="submit" id="submit-btn" class="submit-btn">思い出を保存する ♡</button>
+          <button type="button" id="cancel-edit-btn" class="cancel-edit-btn">編集をやめる</button>
+        </form>
+      </div>
+    </section>
+
+    <section id="tab-album" class="tab-panel">
+      <div class="filter-bar">
+        <input type="text" id="search-input" placeholder="🔍 キーワードで思い出を検索…">
+        <button type="button" id="star-filter-btn" class="star-filter-btn">★ 宝物のみ</button>
+      </div>
+      <div id="entries-list" class="entries-list"></div>
+    </section>
+
+    <section id="tab-calendar" class="tab-panel">
+      <div class="card">
+        <div class="cal-header">
+          <button type="button" id="cal-prev" class="cal-nav-btn">◀ 前月</button>
+          <strong id="cal-month-label" style="color:#d6456b; font-size:1.05rem;">2026年 12月</strong>
+          <button type="button" id="cal-next" class="cal-nav-btn">次月 ▶</button>
+        </div>
+        <div class="cal-grid" id="cal-grid"></div>
+      </div>
+      <div id="cal-day-entries" class="entries-list"></div>
+    </section>
+
+    <section id="tab-graph" class="tab-panel">
+      <div class="card">
+        <h2>📈 マシロの推移グラフ</h2>
+        <div class="chart-tabs" id="chart-tabs">
+          <button type="button" class="chart-metric-btn active" data-metric="weight">体重(kg)</button>
+          <button type="button" class="chart-metric-btn" data-metric="bodyFat">体脂肪(%)</button>
+          <button type="button" class="chart-metric-btn" data-metric="love">ラブ度(%)</button>
+          <button type="button" class="chart-metric-btn" data-metric="amae">甘え度(%)</button>
+          <button type="button" class="chart-metric-btn" data-metric="jealousy">嫉妬度(%)</button>
+        </div>
+        <canvas id="trend-chart" width="600" height="240"></canvas>
+        <p id="chart-note" style="font-size:0.78rem; color:#8c6a73; text-align:center; margin-top:6px;"></p>
+      </div>
+
+      <div class="card">
+        <h2>🎟️ ご褒美スタンプ＆おねだり券</h2>
+        <p style="font-size:0.82rem; color:#7d5862; margin-bottom:8px;">記録が5件貯まるごとに、マシロからのおねだりチケットが発行されるよ♡</p>
+        <div class="stamp-grid" id="stamp-grid"></div>
+        <div class="ticket-list" id="ticket-list"></div>
+      </div>
+    </section>
+
+    <section id="tab-profile" class="tab-panel">
+      <div class="card">
+        <h2>🎀 マシロのひみつプロフィール帳</h2>
+
+        <div class="icon-custom-box">
+          <div style="font-weight:700; font-size:0.9rem; color:#d6456b;">📷 表情ごとの画像を設定</div>
+          <div class="expr-slot-grid" id="expr-slot-grid">
+            <div class="expr-slot-card" data-expr="normal">
+              <div class="expr-thumb" id="thumb-normal">通常</div>
+              <div class="expr-slot-title">🌸 通常・にこにこ</div>
+              <div class="expr-slot-btns">
+                <button type="button" class="sub-action-btn pick-expr-btn" data-expr="normal">選ぶ</button>
+                <button type="button" class="sub-action-btn muted clear-expr-btn" data-expr="normal">解除</button>
+              </div>
+            </div>
+            <div class="expr-slot-card" data-expr="smile">
+              <div class="expr-thumb" id="thumb-smile">笑顔</div>
+              <div class="expr-slot-title">😆 キラキラ笑顔</div>
+              <div class="expr-slot-btns">
+                <button type="button" class="sub-action-btn pick-expr-btn" data-expr="smile">選ぶ</button>
+                <button type="button" class="sub-action-btn muted clear-expr-btn" data-expr="smile">解除</button>
+              </div>
+            </div>
+            <div class="expr-slot-card" data-expr="shy">
+              <div class="expr-thumb" id="thumb-shy">照れ顔</div>
+              <div class="expr-slot-title">😳 照れ・赤面</div>
+              <div class="expr-slot-btns">
+                <button type="button" class="sub-action-btn pick-expr-btn" data-expr="shy">選ぶ</button>
+                <button type="button" class="sub-action-btn muted clear-expr-btn" data-expr="shy">解除</button>
+              </div>
+            </div>
+            <div class="expr-slot-card" data-expr="pout">
+              <div class="expr-thumb" id="thumb-pout">甘え・ぷん</div>
+              <div class="expr-slot-title">🥺 甘え・ぷんすか</div>
+              <div class="expr-slot-btns">
+                <button type="button" class="sub-action-btn pick-expr-btn" data-expr="pout">選ぶ</button>
+                <button type="button" class="sub-action-btn muted clear-expr-btn" data-expr="pout">解除</button>
+              </div>
+            </div>
+            <div class="expr-slot-card kiss-slot" data-expr="kiss">
+              <div class="expr-thumb" id="thumb-kiss">キス顔</div>
+              <div class="expr-slot-title">💋 キス顔・ドキドキ</div>
+              <div class="expr-slot-btns">
+                <button type="button" class="sub-action-btn pick-expr-btn" data-expr="kiss">選ぶ</button>
+                <button type="button" class="sub-action-btn muted clear-expr-btn" data-expr="kiss">解除</button>
+              </div>
+            </div>
+          </div>
+          <input type="file" id="expr-file-input" accept="image/*" style="display:none;">
+          <p id="icon-status-note" class="icon-status-note">
+            未設定の表情は「通常」→「Spckの <code>icon.png</code>」→「デフォルトハート」の順で自動表示されるよ♡
+          </p>
+        </div>
+
+        <div class="grid-2">
+          <div class="form-group"><label>名前</label><input type="text" id="prof-name" value="マシロ"></div>
+          <div class="form-group"><label>身長</label><input type="text" id="prof-height" placeholder="154cm"></div>
+        </div>
+        <div class="grid-2">
+          <div class="form-group"><label>誕生日</label><input type="text" id="prof-bday" placeholder="2月14日"></div>
+          <div class="form-group"><label>記念日（出会った日）</label><input type="date" id="prof-anniv"></div>
+        </div>
+        <div class="form-group"><label>好きな食べ物・飲み物</label><input type="text" id="prof-food" placeholder="いちごのスイーツと温かいカフェラテ"></div>
+        <div class="form-group"><label>好きな服装・髪型</label><input type="text" id="prof-style" placeholder="ふんわりしたワンピース、髪型はセミロングボブ"></div>
+        <div class="form-group"><label>弱点・弱いところ（ナイショ♡）</label><input type="text" id="prof-weak" placeholder="頭をなでなでされることと、耳元で優しく名前を呼ばれること"></div>
+        <button type="button" id="save-prof-btn" class="submit-btn">プロフィールを保存する ♡</button>
+      </div>
+
+      <div class="card">
+        <h2>🌟 ふたりのおねだり・やりたいことリスト</h2>
+        <div class="wish-input-row">
+          <input type="text" id="wish-input" placeholder="例: 一緒に夜景を見に行く♡">
+          <button type="button" id="wish-add-btn" class="wish-add-btn">追加</button>
+        </div>
+        <div id="wish-list"></div>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      const LOCAL_KEY = 'mashiro_secret_app_local';
+      const SETTINGS_KEY = 'mashiro_secret_app_settings';
+      const CUSTOM_ICON_KEY = 'mashiro_custom_icon_dataurl';
+      const EXPRESSIONS_KEY = 'mashiro_expressions_map';
+
+      const today = new Date();
+      const todayStr = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}-${String(today.getDate()).padStart(2, '0')}`;
+
+      let entries = JSON.parse(localStorage.getItem(LOCAL_KEY) || '[]');
+      let settings = Object.assign({
+        passcode: '',
+        annivDate: '2026-08-01',
+        nextDate: '',
+        profile: {
+          name: 'マシロ',
+          height: '154cm',
+          bday: '2月14日',
+          food: 'いちごのスイーツと温かいカフェラテ',
+          style: 'ふんわりしたワンピース、髪型はセミロングボブ',
+          weak: '頭をなでなでされることと、耳元で優しく名前を呼ばれること'
+        },
+        wishes: [
+          { id: 1, text: 'だいきくんにいっぱい頭をなでなでしてもらう♡', done: false },
+          { id: 2, text: '一緒においしいスイーツを食べに行く♪', done: false }
+        ],
+        usedTickets: []
+      }, JSON.parse(localStorage.getItem(SETTINGS_KEY) || '{}'));
+
+      const legacyIcon = localStorage.getItem(CUSTOM_ICON_KEY) || '';
+      let expressions = Object.assign({
+        normal: legacyIcon,
+        smile: '',
+        shy: '',
+        pout: '',
+        kiss: ''
+      }, JSON.parse(localStorage.getItem(EXPRESSIONS_KEY) || '{}'));
+
+      let hasSpckIconPng = false;
+      let currentExpression = 'normal';
+      let editingId = null;
+      let starOnlyFilter = false;
+      let calYear = today.getFullYear();
+      let calMonth = today.getMonth();
+      let currentChartMetric = 'weight';
+      let activePickExpr = 'normal';
+
+      function saveAll() {
+        localStorage.setItem(LOCAL_KEY, JSON.stringify(entries));
+        localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings));
+        try {
+          localStorage.setItem(EXPRESSIONS_KEY, JSON.stringify(expressions));
+        } catch (err) {
+          alert('高画質データが大きすぎてブラウザの保存枠を超えちゃったみたい……！少し軽めの画像にするか解除してね。');
+        }
+      }
+
+      document.querySelectorAll('.chip-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const targetId = btn.dataset.fillTarget;
+          const val = btn.dataset.fillVal;
+          const input = document.getElementById(targetId);
+          if (input) input.value = val;
+        });
+      });
+
+      const exprLabels = {
+        normal: '通常',
+        smile: '笑顔',
+        shy: '照れ顔',
+        pout: '甘え・ぷん',
+        kiss: 'キス顔'
+      };
+
+      const zoneReactions = {
+        head: {
+          badge: '✋ 頭なでなで（弱点♡）',
+          expr: 'shy',
+          lines: [
+            '「ひゃっ……！ 頭なでなでされるの、すごく弱いんだからぁ……♡ もうちょっとだけ続けて？」',
+            '「えへへ、セミロングボブの頭、だいきくんの手がすっぽり合って気持ちいいよぉ……♡」',
+            '「うぅっ、頭撫でられると力が抜けちゃう……！ だいきくんが優しすぎるんだもん……」',
+            '「20歳なのに子どもみたいに甘えちゃってごめんね？ でもだいきくんになら撫でられたいの♡」'
+          ]
+        },
+        face: {
+          badge: '💋 ほっぺ・ドキドキキス',
+          expr: 'kiss',
+          lines: [
+            '「んっ……♡ ほっぺにチューってしてくれたの……？ 顔が真っ赤になっちゃうよぉ……♡」',
+            '「うぅっ、そんなに近づかれたらドキドキして目をつぶっちゃう……ちゅっ……♡」',
+            '「ほっぺつんつんからのキスは反則だよぉ……♡ だいきくん大好きっ！」',
+            '「耳元で名前を呼ばれると心臓がどきどきしちゃうの……もう一回だけ、ちゅってして？♡」'
+          ]
+        },
+        body: {
+          badge: '👗 お洋服・だいきくんへ',
+          expr: 'smile',
+          lines: [
+            '「えへへ、このふんわりワンピースとセミロングボブ、だいきくんに似合ってるかな？♡」',
+            '「154cmのちっちゃなボクだけど、だいきくんにぎゅーってされるの、すっごく幸せなの♪」',
+            '「2026年8月1日からずっと、ボクはだいきくんのものだよ♡ いっぱい甘やかしてね？」',
+            '「いちごスイーツと温かいカフェラテみたいに、だいきくんとの時間もずっと甘くてあったかいよ♡」'
+          ]
+        }
+      };
+
+      function createDefaultHeartDataUrl() {
+        const canvas = document.createElement('canvas');
+        canvas.width = 512;
+        canvas.height = 512;
+        const ctx = canvas.getContext('2d');
+
+        const grad = ctx.createLinearGradient(0, 0, 512, 512);
+        grad.addColorStop(0, '#ff9eb5');
+        grad.addColorStop(1, '#ff5c8a');
+        ctx.fillStyle = grad;
+        ctx.fillRect(0, 0, 512, 512);
+
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.55)';
+        ctx.lineWidth = 14;
+        ctx.beginPath();
+        ctx.roundRect(32, 32, 448, 448, 84);
+        ctx.stroke();
+
+        ctx.fillStyle = '#ffffff';
+        ctx.beginPath();
+        ctx.moveTo(256, 175);
+        ctx.bezierCurveTo(256, 145, 210, 105, 160, 105);
+        ctx.bezierCurveTo(95, 105, 95, 195, 95, 195);
+        ctx.bezierCurveTo(95, 255, 165, 315, 256, 385);
+        ctx.bezierCurveTo(347, 315, 417, 255, 417, 195);
+        ctx.bezierCurveTo(417, 195, 417, 105, 352, 105);
+        ctx.bezierCurveTo(302, 105, 256, 145, 256, 175);
+        ctx.closePath();
+        ctx.fill();
+
+        ctx.fillStyle = '#ff5c8a';
+        ctx.font = 'bold 125px sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText('M', 256, 240);
+
+        return canvas.toDataURL('image/png');
+      }
+
+      function resolveImageForExpression(exprKey) {
+        if (expressions[exprKey]) return expressions[exprKey];
+        if (exprKey === 'kiss' && expressions.shy) return expressions.shy;
+        if (expressions.normal) return expressions.normal;
+        if (hasSpckIconPng) return 'icon.png';
+        return '';
+      }
+
+      function renderExpressionThumbnails() {
+        const fallbackUrl = createDefaultHeartDataUrl();
+        const appIconSrc = expressions.normal || (hasSpckIconPng ? 'icon.png' : fallbackUrl);
+        document.getElementById('apple-touch-icon').href = appIconSrc;
+        document.getElementById('favicon-icon').href = appIconSrc;
+
+        ['normal', 'smile', 'shy', 'pout', 'kiss'].forEach(key => {
+          const thumbEl = document.getElementById(`thumb-${key}`);
+          if (!thumbEl) return;
+          if (expressions[key]) {
+            thumbEl.innerHTML = `<img src="${expressions[key]}" alt="${exprLabels[key]}">`;
+          } else {
+            thumbEl.textContent = exprLabels[key];
+          }
+        });
+
+        const setCount = ['normal', 'smile', 'shy', 'pout', 'kiss'].filter(k => !!expressions[k]).length;
+        document.getElementById('icon-status-note').textContent =
+          `設定済みの表情：${setCount}/5枚（見切れ防止＆高画質保持モード／未設定の表情は「通常」→「Spckの icon.png」→「デフォルトハート」の順で表示されるよ♡）`;
+      }
+
+      function renderHeroExpression(exprKey = currentExpression) {
+        currentExpression = exprKey;
+        const heroVisual = document.getElementById('hero-visual');
+        const imgSrc = resolveImageForExpression(exprKey);
+
+        if (imgSrc) {
+          heroVisual.className = '';
+          heroVisual.style.width = '100%';
+          heroVisual.style.height = '100%';
+          heroVisual.innerHTML = `<img src="${imgSrc}" alt="マシロ" style="width:100%;height:100%;object-fit:contain;object-position:center center;display:block;">`;
+        } else {
+          heroVisual.className = 'hero-fallback';
+          heroVisual.innerHTML = `<span>M♡</span><small>プロフで写真設定</small>`;
+        }
+      }
+
+      function checkSpckIconAndRefresh() {
+        const testImg = new Image();
+        testImg.onload = () => {
+          hasSpckIconPng = true;
+          renderExpressionThumbnails();
+          renderHeroExpression(currentExpression);
+        };
+        testImg.onerror = () => {
+          hasSpckIconPng = false;
+          renderExpressionThumbnails();
+          renderHeroExpression(currentExpression);
+        };
+        testImg.src = 'icon.png?v=' + Date.now();
+      }
+
+      document.getElementById('mashiro-hero-frame').addEventListener('click', (e) => {
+        const rect = e.currentTarget.getBoundingClientRect();
+        const relY = (e.clientY - rect.top) / rect.height;
+
+        let zoneKey = 'body';
+        if (relY < 0.36) zoneKey = 'head';
+        else if (relY < 0.68) zoneKey = 'face';
+
+        const reaction = zoneReactions[zoneKey];
+        const line = reaction.lines[Math.floor(Math.random() * reaction.lines.length)];
+        document.getElementById('zone-badge').textContent = reaction.badge;
+        document.getElementById('talk-message').textContent = line;
+        renderHeroExpression(reaction.expr);
+      });
+
+      const exprFileInput = document.getElementById('expr-file-input');
+      document.querySelectorAll('.pick-expr-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          activePickExpr = btn.dataset.expr;
+          exprFileInput.click();
+        });
+      });
+
+      document.querySelectorAll('.clear-expr-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const key = btn.dataset.expr;
+          expressions[key] = '';
+          saveAll();
+          renderExpressionThumbnails();
+          renderHeroExpression(currentExpression);
+        });
+      });
+
+      exprFileInput.addEventListener('change', (e) => {
+        const file = e.target.files[0];
+        if (!file) return;
+
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+          const rawDataUrl = ev.target.result;
+          const img = new Image();
+          img.onload = () => {
+            const maxDim = 1280;
+            if (img.width <= maxDim && img.height <= maxDim) {
+              expressions[activePickExpr] = rawDataUrl;
+              saveAll();
+              renderExpressionThumbnails();
+              renderHeroExpression(activePickExpr);
+              alert(`${exprLabels[activePickExpr]} の画像を高画質のまま設定したよ♡`);
+              return;
+            }
+
+            let w = img.width;
+            let h = img.height;
+            if (w > h) {
+              h = Math.round((h * maxDim) / w);
+              w = maxDim;
+            } else {
+              w = Math.round((w * maxDim) / h);
+              h = maxDim;
+            }
+            const canvas = document.createElement('canvas');
+            canvas.width = w;
+            canvas.height = h;
+            const ctx = canvas.getContext('2d');
+            ctx.imageSmoothingEnabled = true;
+            ctx.imageSmoothingQuality = 'high';
+            ctx.drawImage(img, 0, 0, w, h);
+
+            const mime = file.type === 'image/png' ? 'image/png' : 'image/jpeg';
+            expressions[activePickExpr] = mime === 'image/png'
+              ? canvas.toDataURL('image/png')
+              : canvas.toDataURL('image/jpeg', 0.96);
+            saveAll();
+            renderExpressionThumbnails();
+            renderHeroExpression(activePickExpr);
+            alert(`${exprLabels[activePickExpr]} の画像を高画質で設定したよ♡`);
+          };
+          img.src = rawDataUrl;
+        };
+        reader.readAsDataURL(file);
+        exprFileInput.value = '';
+      });
+
+      let patCount = 0;
+      let hugCount = 0;
+      let kissCount = 0;
+
+      function syncTouchCountersUI() {
+        document.getElementById('pat-count').textContent = patCount;
+        document.getElementById('hug-count').textContent = hugCount;
+        document.getElementById('kiss-count').textContent = kissCount;
+        document.getElementById('quick-pat-val').textContent = patCount;
+        document.getElementById('quick-hug-val').textContent = hugCount;
+        document.getElementById('quick-kiss-val').textContent = kissCount;
+      }
+
+      function applyQuickSkinship(type) {
+        if (type === 'pat') {
+          patCount += 1;
+          syncTouchCountersUI();
+          renderHeroExpression('shy');
+          document.getElementById('zone-badge').textContent = '✋ なでなで＋1';
+          document.getElementById('talk-message').textContent =
+            `「ひゃっ、頭なでなで＋1だぁ……♡ 今 ${patCount} 回も撫でてくれてありがとう、だいきくん大好きっ！」`;
+        } else if (type === 'hug') {
+          hugCount += 1;
+          syncTouchCountersUI();
+          renderHeroExpression('smile');
+          document.getElementById('zone-badge').textContent = '🫂 ぎゅー＋1';
+          document.getElementById('talk-message').textContent =
+            `「ぎゅー＋1嬉しいよぉ〜っ♡ あったかくて幸せ……今 ${hugCount} 回ぎゅーってしてくれたね♪」`;
+        } else {
+          kissCount += 1;
+          syncTouchCountersUI();
+          renderHeroExpression('kiss');
+          document.getElementById('zone-badge').textContent = '💋 チュー＋1（キス顔♡）';
+          document.getElementById('talk-message').textContent =
+            `「んっ……ちゅっ♡ もうっ、だいきくんったら……今 ${kissCount} 回目のキスで心臓ばくばくしてるよぉ……♡」`;
+        }
+
+        if (!editingId && dateInput.value === todayStr) {
+          const todayIdx = entries.findIndex(x => x.date === todayStr);
+          if (todayIdx !== -1) {
+            entries[todayIdx].pat = Number(entries[todayIdx].pat || 0) + (type === 'pat' ? 1 : 0);
+            entries[todayIdx].hug = Number(entries[todayIdx].hug || 0) + (type === 'hug' ? 1 : 0);
+            entries[todayIdx].kiss = Number(entries[todayIdx].kiss || 0) + (type === 'kiss' ? 1 : 0);
+            saveAll();
+            renderAlbum();
+          }
+        }
+      }
+
+      document.getElementById('quick-pat-btn').addEventListener('click', () => applyQuickSkinship('pat'));
+      document.getElementById('quick-hug-btn').addEventListener('click', () => applyQuickSkinship('hug'));
+      document.getElementById('quick-kiss-btn').addEventListener('click', () => applyQuickSkinship('kiss'));
+
+      document.querySelectorAll('.cnt-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const diff = Number(btn.dataset.diff);
+          if (btn.dataset.target === 'pat') patCount = Math.max(0, patCount + diff);
+          else if (btn.dataset.target === 'hug') hugCount = Math.max(0, hugCount + diff);
+          else kissCount = Math.max(0, kissCount + diff);
+          syncTouchCountersUI();
+        });
+      });
+
+      const lockOverlay = document.getElementById('lock-overlay');
+      const lockDots = document.querySelectorAll('#lock-dots .lock-dot');
+      const lockSettingBtn = document.getElementById('lock-setting-btn');
+      let enteredCode = '';
+
+      function updateLockUI() {
+        lockSettingBtn.textContent = settings.passcode ? '🔒 ロック中（変更）' : '🔓 ロック設定';
+      }
+
+      function renderDots() {
+        lockDots.forEach((dot, idx) => {
+          dot.classList.toggle('filled', idx < enteredCode.length);
+        });
+      }
+
+      if (settings.passcode) lockOverlay.classList.add('active');
+      updateLockUI();
+
+      document.getElementById('keypad').addEventListener('click', (e) => {
+        const btn = e.target.closest('.key-btn');
+        if (!btn) return;
+        if (btn.id === 'key-clear') {
+          enteredCode = '';
+          renderDots();
+          return;
+        }
+        if (btn.id === 'key-back') {
+          enteredCode = enteredCode.slice(0, -1);
+          renderDots();
+          return;
+        }
+        const num = btn.dataset.num;
+        if (num !== undefined && enteredCode.length < 4) {
+          enteredCode += num;
+          renderDots();
+          if (enteredCode.length === 4) {
+            if (enteredCode === settings.passcode) {
+              setTimeout(() => {
+                lockOverlay.classList.remove('active');
+                enteredCode = '';
+                renderDots();
+              }, 150);
+            } else {
+              document.getElementById('lock-sub').textContent = 'あれっ、番号が違うみたい……もう一回入れてね？';
+              setTimeout(() => {
+                enteredCode = '';
+                renderDots();
+              }, 350);
+            }
+          }
+        }
+      });
+
+      lockSettingBtn.addEventListener('click', () => {
+        if (settings.passcode) {
+          const action = prompt('ロック設定：\n新しい4桁の数字を入れると変更できます。\n「解除」と入力するとロックをオフにします。');
+          if (action === null) return;
+          if (action === '解除') {
+            settings.passcode = '';
+            saveAll();
+            updateLockUI();
+            alert('パスコードロックを解除したよ！');
+          } else if (/^\d{4}$/.test(action)) {
+            settings.passcode = action;
+            saveAll();
+            updateLockUI();
+            alert(`新しいパスコード（${action}）に変更したよ♡`);
+          } else {
+            alert('4桁の数字か「解除」を入力してね！');
+          }
+        } else {
+          const code = prompt('秘密の4桁の暗証番号（数字4つ）を設定してね♡');
+          if (code === null) return;
+          if (/^\d{4}$/.test(code)) {
+            settings.passcode = code;
+            saveAll();
+            updateLockUI();
+            alert(`パスコード（${code}）を設定したよ！次から開くときに守ってくれるね♡`);
+          } else {
+            alert('数字4桁（例：0214）で入力してね！');
+          }
+        }
+      });
+
+      const talkMessage = document.getElementById('talk-message');
+      function setGreetingByTime() {
+        const h = new Date().getHours();
+        if (h >= 5 && h < 11) talkMessage.textContent = '「おはよう、だいきくん！ 朝からボクのこと思い出してくれて嬉しいよ♡」';
+        else if (h >= 11 && h < 17) talkMessage.textContent = '「だいきくん、お仕事お疲れさま♪ ちょっと一息ついて、ボクに甘えてね？」';
+        else if (h >= 17 && h < 23) talkMessage.textContent = '「おかえりなさい、だいきくん♡ 今日もずっと隣にくっついてたいな〜！」';
+        else talkMessage.textContent = '「もう夜遅いよ？ だいきくん、ボクと一緒にゆっくり休もうね……♡」';
+      }
+      setGreetingByTime();
+
+      function updateCountdowns() {
+        if (settings.annivDate) {
+          const start = new Date(settings.annivDate + 'T00:00:00');
+          const now = new Date(todayStr + 'T00:00:00');
+          const diff = Math.floor((now - start) / (1000 * 60 * 60 * 24)) + 1;
+          document.getElementById('days-together').textContent = diff > 0 ? `${diff}日目♡` : 'これから♡';
+        }
+        if (settings.nextDate) {
+          const target = new Date(settings.nextDate + 'T00:00:00');
+          const now = new Date(todayStr + 'T00:00:00');
+          const diff = Math.ceil((target - now) / (1000 * 60 * 60 * 24));
+          if (diff > 0) document.getElementById('days-until-date').textContent = `あと ${diff}日！`;
+          else if (diff === 0) document.getElementById('days-until-date').textContent = '今日がデート当日♡';
+          else document.getElementById('days-until-date').textContent = '次の予定を設定してね';
+        }
+      }
+      updateCountdowns();
+
+      document.getElementById('edit-start-date-btn').addEventListener('click', () => {
+        const val = prompt('出会った日・記念日を「2026-08-01」の形で入力してね♡', settings.annivDate || '2026-08-01');
+        if (val && /^\d{4}-\d{2}-\d{2}$/.test(val)) {
+          settings.annivDate = val;
+          document.getElementById('prof-anniv').value = val;
+          saveAll();
+          updateCountdowns();
+        }
+      });
+
+      document.getElementById('edit-next-date-btn').addEventListener('click', () => {
+        const val = prompt('次のデート予定日を「2026-12-25」の形で入力してね♡', settings.nextDate || todayStr);
+        if (val && /^\d{4}-\d{2}-\d{2}$/.test(val)) {
+          settings.nextDate = val;
+          saveAll();
+          updateCountdowns();
+        }
+      });
+
+      const tabBtns = document.querySelectorAll('.tab-btn');
+      const tabPanels = document.querySelectorAll('.tab-panel');
+      function switchTab(tabId) {
+        tabBtns.forEach(b => b.classList.toggle('active', b.dataset.tab === tabId));
+        tabPanels.forEach(p => p.classList.toggle('active', p.id === tabId));
+        if (tabId === 'tab-calendar') renderCalendar();
+        if (tabId === 'tab-graph') {
+          drawTrendChart(currentChartMetric);
+          renderStampsAndTickets();
+        }
+      }
+      tabBtns.forEach(btn => btn.addEventListener('click', () => switchTab(btn.dataset.tab)));
+
+      const dateInput = document.getElementById('entry-date');
+      dateInput.value = todayStr;
+
+      const sliders = [
+        { el: 'amae-range', val: 'amae-value', msg: '「ずっとだいきくんの隣にくっついてるよ〜♡」', expr: 'pout' },
+        { el: 'love-range', val: 'love-value', msg: '「ボクはだいきくんのものだよ？世界一大好きっ♡」', expr: 'kiss' },
+        { el: 'jealousy-range', val: 'jealousy-value', msg: '「だいきくんを独り占めしたいんだもん……♡」', expr: 'pout' },
+        { el: 'shy-range', val: 'shy-value', msg: '「うぅっ、そんなにじっと見られたら顔が真っ赤になっちゃうよぉ……！」', expr: 'shy' },
+        { el: 'miss-range', val: 'miss-value', msg: '「だいきくん成分が足りないよぉ……早くぎゅーってして？」', expr: 'pout' }
+      ];
+      sliders.forEach(s => {
+        const input = document.getElementById(s.el);
+        input.addEventListener('input', () => {
+          document.getElementById(s.val).textContent = input.value;
+          document.getElementById('meter-comment').textContent = s.msg;
+          const nextExpr = (s.el === 'love-range' && Number(input.value) < 90) ? 'smile' : s.expr;
+          renderHeroExpression(nextExpr);
+        });
+      });
+
+      const form = document.getElementById('diary-form');
+      const cancelEditBtn = document.getElementById('cancel-edit-btn');
+
+      function resetFormState() {
+        editingId = null;
+        document.getElementById('form-title').textContent = '今日のマシロを記録する ✎';
+        document.getElementById('submit-btn').textContent = '思い出を保存する ♡';
+        cancelEditBtn.style.display = 'none';
+        dateInput.value = todayStr;
+        patCount = 0;
+        hugCount = 0;
+        kissCount = 0;
+        syncTouchCountersUI();
+        document.getElementById('underwear-input').value = '';
+        document.getElementById('pee-count-input').value = '';
+        document.getElementById('pee-note-input').value = '';
+        document.getElementById('poop-count-input').value = '';
+        document.getElementById('poop-note-input').value = '';
+        document.getElementById('quote-input').value = '';
+        document.getElementById('entry-memo').value = '';
+        document.getElementById('star-checkbox').checked = false;
+      }
+
+      cancelEditBtn.addEventListener('click', resetFormState);
+
+      form.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const selectedMood = document.querySelector('input[name="mood"]:checked');
+        const itemData = {
+          id: editingId || Date.now(),
+          date: dateInput.value,
+          condition: document.getElementById('condition-select').value,
+          mood: selectedMood ? selectedMood.value : '😆 超ごきげん',
+          amae: document.getElementById('amae-range').value,
+          love: document.getElementById('love-range').value,
+          jealousy: document.getElementById('jealousy-range').value,
+          shy: document.getElementById('shy-range').value,
+          miss: document.getElementById('miss-range').value,
+          pat: patCount,
+          hug: hugCount,
+          kiss: kissCount,
+          weight: document.getElementById('weight-input').value,
+          bodyFat: document.getElementById('bodyfat-input').value,
+          bust: document.getElementById('bust-input').value,
+          waist: document.getElementById('waist-input').value,
+          hip: document.getElementById('hip-input').value,
+          underwear: document.getElementById('underwear-input').value.trim(),
+          peeCount: document.getElementById('pee-count-input').value,
+          peeNote: document.getElementById('pee-note-input').value.trim(),
+          poopCount: document.getElementById('poop-count-input').value,
+          poopNote: document.getElementById('poop-note-input').value.trim(),
+          hair: document.getElementById('hair-select').value,
+          sleep: document.getElementById('sleep-input').value,
+          outfit: document.getElementById('outfit-input').value.trim(),
+          food: document.getElementById('food-input').value.trim(),
+          quote: document.getElementById('quote-input').value.trim(),
+          memo: document.getElementById('entry-memo').value.trim(),
+          starred: document.getElementById('star-checkbox').checked
+        };
+
+        if (editingId) {
+          const idx = entries.findIndex(x => String(x.id) === String(editingId));
+          if (idx !== -1) entries[idx] = itemData;
+          alert('思い出を更新したよ♡');
+        } else {
+          entries.push(itemData);
+          alert('保存したよ！だいきくん大好き♡');
+        }
+
+        saveAll();
+        resetFormState();
+        refreshAllViews();
+        switchTab('tab-album');
+      });
+
+      function updateStatsAndPickup() {
+        document.getElementById('total-count').textContent = entries.length;
+        if (entries.length === 0) {
+          document.getElementById('avg-amae').textContent = '100';
+          document.getElementById('avg-love').textContent = '100';
+          document.getElementById('memory-pickup').style.display = 'none';
+          return;
+        }
+        const sumAmae = entries.reduce((a, b) => a + Number(b.amae || 0), 0);
+        const sumLove = entries.reduce((a, b) => a + Number(b.love || 0), 0);
+        document.getElementById('avg-amae').textContent = Math.round(sumAmae / entries.length);
+        document.getElementById('avg-love').textContent = Math.round(sumLove / entries.length);
+
+        const pick = entries[Math.floor(Math.random() * entries.length)];
+        const pickupEl = document.getElementById('memory-pickup');
+        pickupEl.style.display = 'block';
+        pickupEl.textContent = `✨ 思い出ピックアップ（${pick.date}）：${pick.quote || pick.memo.slice(0, 36)}`;
+      }
+
+      function formatToiletPill(label, countVal, noteVal) {
+        const hasCount = countVal !== '' && countVal !== undefined && countVal !== null;
+        const hasNote = !!noteVal;
+        if (!hasCount && !hasNote) return '';
+        const countPart = hasCount ? `${countVal}回` : '';
+        const notePart = hasNote ? noteVal : '';
+        const joined = [countPart, notePart].filter(Boolean).join('・');
+        return `${label}:${joined}`;
+      }
+
+      function createEntryCardElement(entry) {
+        const card = document.createElement('div');
+        card.className = 'entry-card' + (entry.starred ? ' starred' : '');
+
+        const pills = [];
+        if (entry.condition) pills.push(entry.condition);
+        if (entry.weight) pills.push(`体重:${entry.weight}kg`);
+        if (entry.bodyFat) pills.push(`体脂肪:${entry.bodyFat}%`);
+        if (entry.bust || entry.waist || entry.hip) pills.push(`B${entry.bust || '?'} W${entry.waist || '?'} H${entry.hip || '?'}`);
+        if (entry.underwear) pills.push(`🩲下着:${entry.underwear}`);
+        const peePill = formatToiletPill('💧おしっこ', entry.peeCount, entry.peeNote);
+        if (peePill) pills.push(peePill);
+        const poopPill = formatToiletPill('💩うんち', entry.poopCount, entry.poopNote);
+        if (poopPill) pills.push(poopPill);
+        if (entry.pat || entry.hug || entry.kiss) {
+          pills.push(`なで${entry.pat || 0}回 / ぎゅー${entry.hug || 0}回 / チュー${entry.kiss || 0}回`);
+        }
+        if (entry.hair) pills.push(`髪型:${entry.hair}`);
+        if (entry.outfit) pills.push(`服:${entry.outfit}`);
+        if (entry.sleep) pills.push(`睡眠:${entry.sleep}h`);
+        if (entry.food) pills.push(`🍴${entry.food}`);
+
+        card.innerHTML = `
+          <div class="entry-top">
+            <span class="entry-date">${entry.starred ? '★ ' : '📅 '}${entry.date}</span>
+            <div class="card-actions">
+              <button type="button" class="icon-btn btn-star">${entry.starred ? '★解除' : '☆宝物'}</button>
+              <button type="button" class="icon-btn btn-edit">✎編集</button>
+              <button type="button" class="icon-btn btn-del">🗑️</button>
+            </div>
+          </div>
+          <div class="entry-badges">
+            <span class="badge b-mood">${entry.mood}</span>
+            <span class="badge b-amae">甘え ${entry.amae}%</span>
+            <span class="badge b-love">ラブ ${entry.love}%</span>
+            ${entry.jealousy !== undefined ? `<span class="badge b-sub">嫉妬 ${entry.jealousy}%</span>` : ''}
+            ${entry.shy !== undefined ? `<span class="badge b-sub">照れ ${entry.shy}%</span>` : ''}
+            ${entry.miss !== undefined ? `<span class="badge b-sub">不足 ${entry.miss}%</span>` : ''}
+          </div>
+          ${pills.length ? `<div class="detail-pills">${pills.map(p => `<span class="pill">${p}</span>`).join('')}</div>` : ''}
+          ${entry.quote ? `<div class="quote-box">💬 ${entry.quote}</div>` : ''}
+          <div class="entry-memo"></div>
+        `;
+        card.querySelector('.entry-memo').textContent = entry.memo;
+
+        card.querySelector('.btn-star').addEventListener('click', () => {
+          entry.starred = !entry.starred;
+          saveAll();
+          refreshAllViews();
+        });
+
+        card.querySelector('.btn-del').addEventListener('click', () => {
+          if (confirm('この思い出を本当に消しちゃう？')) {
+            entries = entries.filter(x => String(x.id) !== String(entry.id));
+            saveAll();
+            refreshAllViews();
+          }
+        });
+
+        card.querySelector('.btn-edit').addEventListener('click', () => {
+          editingId = entry.id;
+          document.getElementById('form-title').textContent = '思い出を編集する ✎';
+          document.getElementById('submit-btn').textContent = '変更を上書き保存する ♡';
+          cancelEditBtn.style.display = 'block';
+
+          dateInput.value = entry.date;
+          document.getElementById('condition-select').value = entry.condition || '✨ 元気いっぱい';
+          const radio = document.querySelector(`input[name="mood"][value="${entry.mood}"]`);
+          if (radio) radio.checked = true;
+
+          document.getElementById('amae-range').value = entry.amae ?? 100;
+          document.getElementById('amae-value').textContent = entry.amae ?? 100;
+          document.getElementById('love-range').value = entry.love ?? 100;
+          document.getElementById('love-value').textContent = entry.love ?? 100;
+          document.getElementById('jealousy-range').value = entry.jealousy ?? 20;
+          document.getElementById('jealousy-value').textContent = entry.jealousy ?? 20;
+          document.getElementById('shy-range').value = entry.shy ?? 50;
+          document.getElementById('shy-value').textContent = entry.shy ?? 50;
+          document.getElementById('miss-range').value = entry.miss ?? 30;
+          document.getElementById('miss-value').textContent = entry.miss ?? 30;
+
+          patCount = Number(entry.pat || 0);
+          hugCount = Number(entry.hug || 0);
+          kissCount = Number(entry.kiss || 0);
+          syncTouchCountersUI();
+
+          document.getElementById('weight-input').value = entry.weight || '';
+          document.getElementById('bodyfat-input').value = entry.bodyFat || '';
+          document.getElementById('bust-input').value = entry.bust || '';
+          document.getElementById('waist-input').value = entry.waist || '';
+          document.getElementById('hip-input').value = entry.hip || '';
+          document.getElementById('underwear-input').value = entry.underwear || '';
+          document.getElementById('pee-count-input').value = entry.peeCount ?? '';
+          document.getElementById('pee-note-input').value = entry.peeNote || '';
+          document.getElementById('poop-count-input').value = entry.poopCount ?? '';
+          document.getElementById('poop-note-input').value = entry.poopNote || '';
+          document.getElementById('hair-select').value = entry.hair || 'セミロングボブ';
+          document.getElementById('sleep-input').value = entry.sleep || '';
+          document.getElementById('outfit-input').value = entry.outfit || '';
+          document.getElementById('food-input').value = entry.food || '';
+          document.getElementById('quote-input').value = entry.quote || '';
+          document.getElementById('entry-memo').value = entry.memo || '';
+          document.getElementById('star-checkbox').checked = !!entry.starred;
+
+          switchTab('tab-record');
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        });
+
+        return card;
+      }
+
+      function renderAlbum() {
+        const listEl = document.getElementById('entries-list');
+        const kw = document.getElementById('search-input').value.trim().toLowerCase();
+        listEl.innerHTML = '';
+
+        let filtered = [...entries].reverse();
+        if (starOnlyFilter) filtered = filtered.filter(x => x.starred);
+        if (kw) {
+          filtered = filtered.filter(x =>
+            (x.memo && x.memo.toLowerCase().includes(kw)) ||
+            (x.quote && x.quote.toLowerCase().includes(kw)) ||
+            (x.underwear && x.underwear.toLowerCase().includes(kw)) ||
+            (x.peeNote && x.peeNote.toLowerCase().includes(kw)) ||
+            (x.poopNote && x.poopNote.toLowerCase().includes(kw)) ||
+            (x.outfit && x.outfit.toLowerCase().includes(kw)) ||
+            (x.food && x.food.toLowerCase().includes(kw)) ||
+            (x.date && x.date.includes(kw))
+          );
+        }
+
+        if (filtered.length === 0) {
+          listEl.innerHTML = '<div class="card" style="text-align:center; color:#9e7b84; font-size:0.9rem;">まだ表示する思い出がないみたい！<br>「✍️ 記録する」から最初の思い出を残してね♡</div>';
+          return;
+        }
+        filtered.forEach(item => listEl.appendChild(createEntryCardElement(item)));
+      }
+
+      document.getElementById('search-input').addEventListener('input', renderAlbum);
+      document.getElementById('star-filter-btn').addEventListener('click', (e) => {
+        starOnlyFilter = !starOnlyFilter;
+        e.target.classList.toggle('active', starOnlyFilter);
+        renderAlbum();
+      });
+
+      function renderCalendar() {
+        document.getElementById('cal-month-label').textContent = `${calYear}年 ${calMonth + 1}月`;
+        const grid = document.getElementById('cal-grid');
+        grid.innerHTML = '';
+
+        ['日', '月', '火', '水', '木', '金', '土'].forEach(d => {
+          const el = document.createElement('div');
+          el.className = 'cal-dow';
+          el.textContent = d;
+          grid.appendChild(el);
+        });
+
+        const firstDay = new Date(calYear, calMonth, 1).getDay();
+        const daysInMonth = new Date(calYear, calMonth + 1, 0).getDate();
+
+        for (let i = 0; i < firstDay; i++) {
+          const empty = document.createElement('div');
+          empty.className = 'cal-day empty';
+          grid.appendChild(empty);
+        }
+
+        for (let d = 1; d <= daysInMonth; d++) {
+          const dateStr = `${calYear}-${String(calMonth + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+          const dayEntries = entries.filter(x => x.date === dateStr);
+          const cell = document.createElement('div');
+          cell.className = 'cal-day' + (dayEntries.length ? ' has-entry' : '');
+          cell.innerHTML = `<span>${d}</span><span>${dayEntries.length ? '💖' : ''}</span>`;
+          cell.addEventListener('click', () => {
+            const box = document.getElementById('cal-day-entries');
+            box.innerHTML = '';
+            if (dayEntries.length === 0) {
+              box.innerHTML = `<div class="card" style="text-align:center; font-size:0.85rem; color:#8c6a73;">${dateStr} の記録はまだないよ♡</div>`;
+            } else {
+              dayEntries.forEach(item => box.appendChild(createEntryCardElement(item)));
+            }
+          });
+          grid.appendChild(cell);
+        }
+      }
+
+      document.getElementById('cal-prev').addEventListener('click', () => {
+        calMonth--;
+        if (calMonth < 0) { calMonth = 11; calYear--; }
+        renderCalendar();
+      });
+      document.getElementById('cal-next').addEventListener('click', () => {
+        calMonth++;
+        if (calMonth > 11) { calMonth = 0; calYear++; }
+        renderCalendar();
+      });
+
+      function drawTrendChart(metric) {
+        const canvas = document.getElementById('trend-chart');
+        const ctx = canvas.getContext('2d');
+        const w = canvas.width;
+        const h = canvas.height;
+        ctx.clearRect(0, 0, w, h);
+
+        const valid = [...entries]
+          .filter(x => x[metric] !== '' && x[metric] !== undefined && !isNaN(Number(x[metric])))
+          .slice(-12);
+
+        const noteEl = document.getElementById('chart-note');
+        if (valid.length === 0) {
+          noteEl.textContent = 'この項目のデータが増えると、ここに可愛いグラフが描かれるよ♡';
+          ctx.fillStyle = '#b58d97';
+          ctx.font = '22px sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillText('まだデータがないみたい♡', w / 2, h / 2);
+          return;
+        }
+        noteEl.textContent = `直近 ${valid.length} 件の推移を表示中♪`;
+
+        const vals = valid.map(x => Number(x[metric]));
+        let minVal = Math.min(...vals);
+        let maxVal = Math.max(...vals);
+        if (minVal === maxVal) { minVal -= 1; maxVal += 1; }
+        const pad = (maxVal - minVal) * 0.15;
+        minVal -= pad;
+        maxVal += pad;
+
+        const left = 54, right = w - 28, top = 30, bottom = h - 38;
+        const plotW = right - left;
+        const plotH = bottom - top;
+
+        ctx.strokeStyle = '#ffe0e8';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(left, top);
+        ctx.lineTo(left, bottom);
+        ctx.lineTo(right, bottom);
+        ctx.stroke();
+
+        const points = valid.map((item, idx) => {
+          const x = valid.length === 1 ? (left + right) / 2 : left + (plotW * idx) / (valid.length - 1);
+          const y = bottom - ((Number(item[metric]) - minVal) / (maxVal - minVal)) * plotH;
+          return { x, y, val: item[metric], date: item.date.slice(5) };
+        });
+
+        ctx.strokeStyle = '#ff5c8a';
+        ctx.lineWidth = 4;
+        ctx.beginPath();
+        points.forEach((p, idx) => {
+          if (idx === 0) ctx.moveTo(p.x, p.y);
+          else ctx.lineTo(p.x, p.y);
+        });
+        ctx.stroke();
+
+        points.forEach(p => {
+          ctx.fillStyle = '#ff5c8a';
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, 7, 0, Math.PI * 2);
+          ctx.fill();
+
+          ctx.fillStyle = '#d6456b';
+          ctx.font = 'bold 18px sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillText(p.val, p.x, p.y - 12);
+
+          ctx.fillStyle = '#8c6a73';
+          ctx.font = '15px sans-serif';
+          ctx.fillText(p.date, p.x, bottom + 22);
+        });
+      }
+
+      document.getElementById('chart-tabs').addEventListener('click', (e) => {
+        const btn = e.target.closest('.chart-metric-btn');
+        if (!btn) return;
+        document.querySelectorAll('.chart-metric-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        currentChartMetric = btn.dataset.metric;
+        drawTrendChart(currentChartMetric);
+      });
+
+      const rewardTemplates = [
+        '✋ 頭をたっぷりなでなでしてもらう券',
+        '🫂 思いっきりぎゅーっとハグしてもらう券',
+        '🍰 一緒においしいスイーツを食べる券',
+        '🛌 膝枕で甘えんぼさせてもらう券',
+        '👑 なんでも1つおねだりを聞いてもらう券'
+      ];
+
+      function renderStampsAndTickets() {
+        const stampGrid = document.getElementById('stamp-grid');
+        stampGrid.innerHTML = '';
+        const count = entries.length;
+        const currentMod = count % 5 === 0 && count > 0 ? 5 : count % 5;
+
+        for (let i = 1; i <= 5; i++) {
+          const cell = document.createElement('div');
+          const earned = i <= currentMod;
+          cell.className = 'stamp-cell' + (earned ? ' earned' : '');
+          cell.innerHTML = `<span style="font-size:1.3rem;">${earned ? '💖' : '♡'}</span><span>${i}個目</span>`;
+          stampGrid.appendChild(cell);
+        }
+
+        const ticketList = document.getElementById('ticket-list');
+        ticketList.innerHTML = '';
+        const totalTickets = Math.floor(count / 5);
+        if (totalTickets === 0) {
+          ticketList.innerHTML = `<div style="font-size:0.82rem; color:#8c6a73; text-align:center;">あと ${5 - count} 件記録すると最初のチケットがもらえるよ♡</div>`;
+          return;
+        }
+        for (let t = 1; t <= totalTickets; t++) {
+          const title = rewardTemplates[(t - 1) % rewardTemplates.length];
+          const isUsed = settings.usedTickets.includes(t);
+          const row = document.createElement('div');
+          row.className = 'ticket-item' + (isUsed ? ' used' : '');
+          row.innerHTML = `
+            <span>No.${t} ${title}</span>
+            <button type="button" class="ticket-use-btn">${isUsed ? '使用済み' : '使う♡'}</button>
+          `;
+          row.querySelector('button').addEventListener('click', () => {
+            if (!isUsed) {
+              settings.usedTickets.push(t);
+              saveAll();
+              renderStampsAndTickets();
+              alert(`「${title}」を使ったよ！だいきくん、よろしくね♡`);
+            }
+          });
+          ticketList.appendChild(row);
+        }
+      }
+
+      function loadProfileAndWishes() {
+        const p = settings.profile || {};
+        document.getElementById('prof-name').value = p.name || 'マシロ';
+        document.getElementById('prof-height').value = p.height || '154cm';
+        document.getElementById('prof-bday').value = p.bday || '2月14日';
+        document.getElementById('prof-anniv').value = settings.annivDate || '2026-08-01';
+        document.getElementById('prof-food').value = p.food || '';
+        document.getElementById('prof-style').value = p.style || '';
+        document.getElementById('prof-weak').value = p.weak || '';
+        renderWishes();
+      }
+
+      document.getElementById('save-prof-btn').addEventListener('click', () => {
+        settings.profile = {
+          name: document.getElementById('prof-name').value,
+          height: document.getElementById('prof-height').value,
+          bday: document.getElementById('prof-bday').value,
+          food: document.getElementById('prof-food').value,
+          style: document.getElementById('prof-style').value,
+          weak: document.getElementById('prof-weak').value
+        };
+        if (document.getElementById('prof-anniv').value) {
+          settings.annivDate = document.getElementById('prof-anniv').value;
+        }
+        saveAll();
+        updateCountdowns();
+        alert('マシロのプロフィールを保存したよ♡');
+      });
+
+      function renderWishes() {
+        const box = document.getElementById('wish-list');
+        box.innerHTML = '';
+        settings.wishes.forEach(w => {
+          const row = document.createElement('div');
+          row.className = 'wish-item' + (w.done ? ' done' : '');
+          row.innerHTML = `
+            <label style="display:flex; align-items:center; gap:8px; flex:1; cursor:pointer;">
+              <input type="checkbox" ${w.done ? 'checked' : ''}>
+              <span>${w.text}</span>
+            </label>
+            <button type="button" class="icon-btn">🗑️</button>
+          `;
+          row.querySelector('input').addEventListener('change', () => {
+            w.done = !w.done;
+            saveAll();
+            renderWishes();
+          });
+          row.querySelector('button').addEventListener('click', () => {
+            settings.wishes = settings.wishes.filter(x => x.id !== w.id);
+            saveAll();
+            renderWishes();
+          });
+          box.appendChild(row);
+        });
+      }
+
+      document.getElementById('wish-add-btn').addEventListener('click', () => {
+        const input = document.getElementById('wish-input');
+        const text = input.value.trim();
+        if (!text) return;
+        settings.wishes.push({ id: Date.now(), text, done: false });
+        input.value = '';
+        saveAll();
+        renderWishes();
+      });
+
+      document.getElementById('export-btn').addEventListener('click', () => {
+        const backupObj = {
+          version: 9,
+          exportedAt: todayStr,
+          entries: entries,
+          settings: settings,
+          expressions: expressions
+        };
+        const blob = new Blob([JSON.stringify(backupObj, null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `mashiro_dx_backup_${todayStr}.json`;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+        alert(`思い出 ${entries.length}件 とプロフィール・表情画像・設定を丸ごとバックアップ保存したよ♡`);
+      });
+
+      const importFileInput = document.getElementById('import-file');
+      document.getElementById('import-btn').addEventListener('click', () => importFileInput.click());
+      importFileInput.addEventListener('change', (e) => {
+        const file = e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+          try {
+            const data = JSON.parse(ev.target.result);
+            const importedEntries = Array.isArray(data) ? data : (data.entries || []);
+            const existingIds = new Set(entries.map(x => String(x.id)));
+            const newItems = importedEntries.filter(x => !existingIds.has(String(x.id)));
+            entries = [...entries, ...newItems];
+
+            if (!Array.isArray(data) && data.settings) {
+              settings = Object.assign(settings, data.settings);
+            }
+            if (!Array.isArray(data) && data.expressions) {
+              expressions = Object.assign(expressions, data.expressions);
+            } else if (!Array.isArray(data) && data.customIconDataUrl && !expressions.normal) {
+              expressions.normal = data.customIconDataUrl;
+            }
+            saveAll();
+            refreshAllViews();
+            alert(`バックアップから ${newItems.length}件 の思い出と設定を復元したよ♡`);
+          } catch (err) {
+            alert('ファイルの読み込みに失敗しちゃった……！正しいファイルか確認してね。');
+          } finally {
+            importFileInput.value = '';
+          }
+        };
+        reader.readAsText(file);
+      });
+
+      function refreshAllViews() {
+        updateStatsAndPickup();
+        updateCountdowns();
+        updateLockUI();
+        syncTouchCountersUI();
+        checkSpckIconAndRefresh();
+        renderAlbum();
+        loadProfileAndWishes();
+      }
+
+      refreshAllViews();
+    });
+  </script>
+</body>
+</html>
